@@ -21,7 +21,12 @@ export function RoundRow({
         className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-1.5 focus-visible:ring-3 focus-visible:ring-ring"
       >
         <span className="text-sm leading-tight text-muted-foreground tabular-nums">{number}</span>
-        <span className="truncate text-base leading-tight font-semibold">{wine.name}</span>
+        <span className="flex min-w-0 items-baseline gap-1.5">
+          <span className="min-w-0 truncate text-base leading-tight font-semibold">{wine.name}</span>
+          {wine.stand ? (
+            <span className="shrink-0 text-sm leading-tight text-muted-foreground">{wine.stand}</span>
+          ) : null}
+        </span>
         <span />
         <span className="truncate text-sm leading-tight text-muted-foreground">{wine.producer}</span>
       </Link>

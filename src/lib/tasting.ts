@@ -17,7 +17,11 @@ export const EMPTY_NOTE: TastingNote = {
   score: "",
 };
 
-const STORAGE_KEY = "vinoljubac-put-oko-sveta-vol-3";
+/** Stari ključ ostaje za Put oko Sveta, da se ne izgube već upisane beleške. */
+export function notesKey(eventId: string): string {
+  if (eventId === "put-oko-sveta-vol-3") return "vinoljubac-put-oko-sveta-vol-3";
+  return `vinoljubac-notes-${eventId}`;
+}
 
 function isAnswer(value: unknown): value is Answer {
   return value === "da" || value === "ne" || value === null;
@@ -41,10 +45,10 @@ export function isTasted(note: TastingNote | undefined): boolean {
   );
 }
 
-export function loadNotes(): Record<string, TastingNote> {
+export function loadNotes(eventId: string): Record<string, TastingNote> {
   if (typeof localStorage === "undefined") return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(notesKey(eventId));
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return {};
@@ -67,19 +71,16 @@ export function loadNotes(): Record<string, TastingNote> {
   }
 }
 
-export function saveNotes(notes: Record<string, TastingNote>): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+export function saveNotes(eventId: string, notes: Record<string, TastingNote>): void {
+  localStorage.setItem(notesKey(eventId), JSON.stringify(notes));
 }
 
 export function buildNotesText(
+  header: { name: string; when: string; place: string },
   catalog: Wine[],
   notes: Record<string, TastingNote>,
 ): string {
-  const lines = [
-    "Put oko Sveta, vol. 3",
-    "17. oktobar 2026. · Fabrika Events · 12–18h",
-    "",
-  ];
+  const lines = [`${header.name}`, `${header.when} · ${header.place}`, ""];
   const logged = catalog.filter((wine) => isTasted(notes[wine.id]));
   if (logged.length === 0) {
     lines.push("Nema zabeleženih utisaka.");
@@ -110,14 +111,14 @@ export function buildNotesText(
   return lines.join("\n").trimEnd() + "\n";
 }
 
-export function downloadNotes(text: string): void {
+export function downloadNotes(text: string, filename: string): void {
   const blob = new Blob([`\uFEFF${text}`], {
     type: "text/plain;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "vinoljubac-beleske.txt";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();

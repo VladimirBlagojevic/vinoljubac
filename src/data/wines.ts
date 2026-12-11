@@ -1,6 +1,25 @@
 export type WineColor = "belo" | "crveno" | "roze" | "narandzasto";
 
-export type Stand = "S1" | "S2" | "S3" | "S4" | "S5" | "S6" | "S7" | "S8" | "S9";
+export type Stand =
+  | "S1"
+  | "S2"
+  | "S3"
+  | "S4"
+  | "S5"
+  | "S6"
+  | "S7"
+  | "S8"
+  | "S9"
+  | "S10"
+  | "S11"
+  | "S12"
+  | "S13"
+  | "S14"
+  | "S15"
+  | "S16"
+  | "S17"
+  | "S18"
+  | "S19";
 
 export type TypeTag = WineColor | "penusavo";
 

@@ -1,4 +1,7 @@
+import { Settings } from "lucide-react";
 import { Download } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useSyncExternalStore } from "react";
 
 import { Input } from "./ui/input";
@@ -7,8 +10,10 @@ import { SheetContent, SheetFooter, SheetHeader } from "./ui/sheet";
 import { Sheet, SheetClose, SheetTitle, SheetTrigger } from "./ui/sheet";
 
 import { cn } from "@/lib/utils";
+import type { SalonEvent } from "@/data/events";
 import type { RotationId } from "@/data/rotations";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { PastSalonBanner } from "@/components/PastSalonBanner";
 import type { Filters, GroupMode, ViewMode } from "@/lib/catalog";
 
 const VIEW_OPTIONS: { id: ViewMode; label: string }[] = [
@@ -28,6 +33,85 @@ const GROUP_OPTIONS: { id: GroupMode; label: string }[] = [
   { id: "country", label: "Po zemlji" },
   { id: "grape", label: "Po sorti" },
 ];
+
+function SalonMenu({
+  event,
+  events,
+  onSelect,
+}: {
+  event: SalonEvent;
+  events: SalonEvent[];
+  onSelect: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(keyEvent: KeyboardEvent) {
+      if (keyEvent.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <div className="relative min-w-0 flex-1">
+      <h1 className="text-xl leading-tight font-semibold tracking-tight">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className="inline-flex max-w-full items-start gap-1 rounded-md text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span>{event.name}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("mt-1 size-4 shrink-0 transition-transform", open && "rotate-180")}
+          />
+        </button>
+      </h1>
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Zatvori listu salona"
+            className="fixed inset-0 z-30 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+            <div
+              role="menu"
+              aria-label="Saloni"
+              className="absolute top-full left-0 z-40 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-1 shadow-md"
+            >
+              {events.map((item) => {
+                const selected = item.id === event.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    className={cn(
+                      "flex w-full items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm",
+                      selected ? "bg-foreground/5 font-medium text-foreground" : "text-muted-foreground",
+                    )}
+                    onClick={() => {
+                      onSelect(item.id);
+                      setOpen(false);
+                    }}
+                  >
+                    <span>{item.name}</span>
+                    <span className="shrink-0 text-xs">{item.status === "current" ? "trenutni" : "prošli"}</span>
+                  </button>
+                );
+              })}
+            </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 function useDesktop() {
   return useSyncExternalStore(subscribeDesktop, desktopMatches, () => false);
@@ -57,6 +141,9 @@ function activeFilterCount(filters: Filters): number {
 }
 
 export function FilterBar({
+  event,
+  events,
+  onSelectEvent,
   filters,
   countries,
   loggedCount,
@@ -68,6 +155,9 @@ export function FilterBar({
   density,
   onDensity,
 }: {
+  event: SalonEvent;
+  events: SalonEvent[];
+  onSelectEvent: (id: string) => void;
   filters: Filters;
   countries: string[];
   loggedCount: number;
@@ -81,14 +171,13 @@ export function FilterBar({
 }) {
   const activeCount = activeFilterCount(filters);
   const desktop = useDesktop();
+  const current = events.find((item) => item.status === "current");
 
   return (
     <div className="sticky top-0 z-20 border-b border-border bg-background">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-2">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="text-xl leading-tight font-semibold tracking-tight">
-            Put oko Sveta, vol. 3
-          </h1>
+          <SalonMenu event={event} events={events} onSelect={onSelectEvent} />
           <p className="shrink-0 text-right text-sm leading-tight font-semibold">
             <span className="block text-lg">
               {loggedCount} od {total}
@@ -97,17 +186,24 @@ export function FilterBar({
           </p>
         </div>
         <p className="text-sm font-medium text-muted-foreground">
-          17. oktobar 2026. ·{" "}
+          {event.dateLabel} ·{" "}
           <a
-            href="https://maps.app.goo.gl/bxyFcHJ3SH17btK98"
+            href={event.placeUrl}
             target="_blank"
             rel="noreferrer"
             className="underline underline-offset-2"
           >
-            Fabrika Events
+            {event.place}
           </a>
-          {" "}· 12–18h
+          {" "}· {event.hours}
         </p>
+        {event.status === "past" && current ? (
+          <PastSalonBanner
+            eventName={event.name}
+            currentName={current.name}
+            onReturn={() => onSelectEvent(current.id)}
+          />
+        ) : null}
         <div
           className="h-1.5 overflow-hidden rounded-full bg-foreground/15"
           aria-hidden="true"
@@ -158,10 +254,9 @@ export function FilterBar({
                 <FilterControls
                   filters={filters}
                   countries={countries}
+                  guide={event.guide}
                   onChange={onChange}
-                  onExport={onExport}
                 />
-                <ThemeSwitcher />
               </div>
               <SheetFooter className="border-t border-border">
                 {activeCount > 0 ? (
@@ -175,6 +270,7 @@ export function FilterBar({
               </SheetFooter>
             </SheetContent>
           </Sheet>
+          <SettingsMenu onExport={onExport} />
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
@@ -213,25 +309,74 @@ export function FilterBar({
   );
 }
 
+function SettingsMenu({ onExport }: { onExport: () => void }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(keyEvent: KeyboardEvent) {
+      if (keyEvent.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  return (
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        aria-label="Podešavanja"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className={cn(buttonVariants({ variant: "outline" }), "size-11 shrink-0 px-0")}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Settings aria-hidden="true" />
+      </button>
+      {open ? (
+        <>
+          <button
+            type="button"
+            aria-label="Zatvori podešavanja"
+            className="fixed inset-0 z-30 cursor-default"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-label="Podešavanja"
+            className="absolute top-full right-0 z-40 mt-1 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-xl border border-border bg-popover p-3 shadow-md"
+          >
+            <ThemeSwitcher />
+            <Button type="button" variant="outline" onClick={onExport}>
+              <Download aria-hidden="true" />
+              Preuzmi beleške
+            </Button>
+            <p className="text-sm leading-snug text-muted-foreground">
+              Beleške i ocene ostaju samo na ovom telefonu.
+            </p>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 function FilterControls({
   filters,
   countries,
+  guide,
   onChange,
-  onExport,
 }: {
   filters: Filters;
   countries: string[];
+  guide: string;
   onChange: (filters: Filters) => void;
-  onExport: () => void;
 }) {
   return (
     <>
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">Verzija</h2>
-        <p className="text-sm leading-snug text-muted-foreground">
-          Tri rotacije, da ne idete svi istim putem. Svaka ima 6 krugova po 7 vina. Pratite
-          verziju koju ste dobili.
-        </p>
+        <p className="text-sm leading-snug text-muted-foreground">{guide}</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Verzija">
           {VERSION_OPTIONS.map((option) => (
             <Button
@@ -318,10 +463,6 @@ function FilterControls({
           })}
         </div>
       </section>
-      <Button type="button" variant="outline" onClick={onExport}>
-        <Download aria-hidden="true" />
-        Preuzmi beleške
-      </Button>
     </>
   );
 }

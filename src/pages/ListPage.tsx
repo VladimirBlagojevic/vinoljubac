@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useTasting } from "@/tasting-context";
-import { countries, wines } from "@/data/wines";
 import { RoundRow } from "@/components/RoundRow";
 import { WineCard } from "@/components/WineCard";
 import { FilterBar } from "@/components/FilterBar";
-import type { RotationId } from "@/data/rotations";
-import { EMPTY_FILTERS, filtersAreNarrow, groupWines, wineMatches, type Filters, type GroupMode, type ViewMode } from "@/lib/catalog";
+import { clearReturnToCurrentSalon, useEvent } from "@/event-context";
+import { EMPTY_FILTERS, filtersAreNarrow, groupWines, listFilterKey, readListFilters, wineMatches, type Filters } from "@/lib/catalog";
 
-const FILTER_KEY = "vinoljubac-list-filters";
 const SCROLL_KEY = "vinoljubac-list-scroll";
 const DENSITY_KEY = "vinoljubac-list-density";
 
@@ -19,54 +17,10 @@ function readDensity(): Density {
   return localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "cards";
 }
 
-const VIEWS: ViewMode[] = ["all", "untasted", "notes"];
-const VERSIONS: RotationId[] = ["v1", "v2", "v3"];
-
-function readFilters(): Filters {
-  if (typeof localStorage === "undefined") return EMPTY_FILTERS;
-  try {
-    const raw = localStorage.getItem(FILTER_KEY) ?? sessionStorage.getItem(FILTER_KEY);
-    if (!raw) return EMPTY_FILTERS;
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return EMPTY_FILTERS;
-    const record = parsed as {
-      query?: unknown;
-      countries?: unknown;
-      view?: unknown;
-      group?: unknown;
-      version?: unknown;
-      round?: unknown;
-    };
-    const storedGroup = typeof record.group === "string" ? record.group : "";
-    let version: RotationId | null = VERSIONS.includes(record.version as RotationId)
-      ? (record.version as RotationId)
-      : null;
-    let group: GroupMode = "brochure";
-    if (storedGroup === "v1" || storedGroup === "v2" || storedGroup === "v3") {
-      version = version ?? storedGroup;
-    } else if (storedGroup === "country" || storedGroup === "grape" || storedGroup === "brochure") {
-      group = storedGroup;
-    }
-    return {
-      query: typeof record.query === "string" ? record.query : "",
-      countries: Array.isArray(record.countries)
-        ? record.countries.filter((item): item is string => countries.includes(item))
-        : [],
-      view: VIEWS.includes(record.view as ViewMode) ? (record.view as ViewMode) : "all",
-      group,
-      version,
-      round: version && typeof record.round === "number" && record.round >= 1 && record.round <= 6
-        ? record.round
-        : null,
-    };
-  } catch {
-    return EMPTY_FILTERS;
-  }
-}
-
 export function ListPage() {
+  const { event, events, selectEvent } = useEvent();
   const tasting = useTasting();
-  const [filters, setFilters] = useState<Filters>(readFilters);
+  const [filters, setFilters] = useState<Filters>(() => readListFilters(event));
   const [density, setDensity] = useState<Density>(readDensity);
 
   function chooseDensity(next: Density) {
@@ -75,8 +29,12 @@ export function ListPage() {
   }
 
   useEffect(() => {
-    localStorage.setItem(FILTER_KEY, JSON.stringify(filters));
-  }, [filters]);
+    clearReturnToCurrentSalon();
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(listFilterKey(event.id), JSON.stringify(filters));
+  }, [event.id, filters]);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(SCROLL_KEY);
@@ -88,24 +46,27 @@ export function ListPage() {
   }, []);
 
   const visible = useMemo(
-    () => wines.filter((wine) => wineMatches(wine, filters, tasting.notes)),
-    [filters, tasting.notes],
+    () => event.wines.filter((wine) => wineMatches(wine, filters, tasting.notes, event.rotations)),
+    [event.rotations, event.wines, filters, tasting.notes],
   );
   const groups = useMemo(
-    () => groupWines(visible, filters.version ?? filters.group, filters.round),
-    [filters.group, filters.round, filters.version, visible],
+    () => groupWines(visible, filters.version ?? filters.group, event.rotations, filters.round),
+    [event.rotations, filters.group, filters.round, filters.version, visible],
   );
 
-  const emptyMessage = emptyCopy(filters, tasting.loggedCount);
+  const emptyMessage = emptyCopy(filters, tasting.loggedCount, event.wines.length);
   let rowNumber = 0;
 
   return (
     <div className="min-h-svh" onClick={rememberScrollFromLink}>
       <FilterBar
+        event={event}
+        events={events}
+        onSelectEvent={selectEvent}
         filters={filters}
-        countries={countries}
+        countries={event.countries}
         loggedCount={tasting.loggedCount}
-        total={wines.length}
+        total={event.wines.length}
         shown={visible.length}
         onChange={setFilters}
         onExport={tasting.exportNotes}
@@ -164,10 +125,6 @@ export function ListPage() {
             </section>
           ))
         )}
-        <p className="text-sm text-muted-foreground">
-          Utisci i beleške ostaju samo na ovom telefonu. Preuzmi ih kao tekst ako želiš
-          kopiju van pregledača.
-        </p>
       </main>
     </div>
   );
@@ -179,11 +136,11 @@ function rememberScrollFromLink(event: { target: EventTarget | null }) {
   sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
 }
 
-function emptyCopy(filters: Filters, loggedCount: number): string {
+function emptyCopy(filters: Filters, loggedCount: number, total: number): string {
   if (filters.view === "notes" && loggedCount === 0) {
     return "Još nema beleški. Otvori vino i zapiši utisak ili kratku rečenicu.";
   }
-  if (filters.view === "untasted" && loggedCount === wines.length && !filtersAreNarrow({ ...filters, view: "all" })) {
+  if (filters.view === "untasted" && loggedCount === total && !filtersAreNarrow({ ...filters, view: "all" })) {
     return "Sva vina su zabeležena. Ostaje još samo čaša.";
   }
   if (filters.view === "notes") {

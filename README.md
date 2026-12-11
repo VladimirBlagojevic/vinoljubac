@@ -1,8 +1,10 @@
-# Vinoljubac — Put oko Sveta, vol. 3
+# Vinoljubac
 
-Statički pratilac degustacije za salon **Put oko Sveta, vol. 3** (17. oktobar 2026, Fabrika Events, 12–18h).
+Statički pratilac degustacije za salone Vinoljubca. Trenutni salon je **Vinoljubac Adria** (13. decembar 2026, Hotel Mona Plaza, 13–19h). **Put oko Sveta, vol. 3** (17. oktobar 2026, Fabrika Events) ostaje u arhivi, sa svojim beleškama i ocenama.
 
-U katalogu je svih 42 vina sa [vinoljubac.rs](https://vinoljubac.rs/): naziv, proizvođač, zemlja, maloprodajna cena, radnja i slika. Aplikacija nema server, nalog ni bazu. Utisci i beleške ostaju u `localStorage` na telefonu, a mogu da se preuzmu kao običan tekst.
+Katalog prati [vinoljubac.rs](https://vinoljubac.rs/) i brošuru salona: naziv, proizvođač, zemlja, berba, štand, cena u dinarima i evrima, i slika boce. Aplikacija nema server, nalog ni bazu. Utisci i beleške ostaju u `localStorage` na telefonu, odvojeno po salonu, i mogu da se preuzmu kao običan tekst.
+
+Sledeći salon se dodaje u `src/data/events.ts`: trenutnom se status promeni u `past`, a novi zapis sa statusom `current` ide na početak liste.
 
 ## Pokretanje lokalno
 

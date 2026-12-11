@@ -1,28 +1,41 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
 import { useEffect, useRef, useState, type Ref } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Textarea } from "../components/ui/textarea";
 import { Button, buttonVariants } from "../components/ui/button";
 
 import { cn } from "@/lib/utils";
-import { wines } from "@/data/wines";
 import { formatPrice } from "@/lib/format";
 import { useTasting } from "@/tasting-context";
 import { TypeMarks } from "@/components/TypeMarks";
 import { isTasted, type Answer } from "@/lib/tasting";
+import { currentEvent, findWine } from "@/data/events";
 import { ScoreControl } from "@/components/ScoreControl";
+import { sortaValue, wineFacts } from "@/lib/wine-facts";
+import { orderedWines, readListFilters } from "@/lib/catalog";
+import { PastSalonBanner } from "@/components/PastSalonBanner";
+import { isReturningToCurrentSalon, markReturnToCurrentSalon, useEvent } from "@/event-context";
 
 export function WinePage() {
   const { id } = useParams();
-  const wine = wines.find((item) => item.id === id);
+  const navigate = useNavigate();
+  const { event, selectEvent } = useEvent();
+  const found = findWine(id);
   const tasting = useTasting();
+
+  useEffect(() => {
+    if (isReturningToCurrentSalon()) return;
+    if (found && found.event.id !== event.id) selectEvent(found.event.id);
+  }, [event.id, found, selectEvent]);
   const photoRef = useRef<HTMLDivElement>(null);
   const [pastPhotoMiddle, setPastPhotoMiddle] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setPastPhotoMiddle(false);
+    setDetailsOpen(false);
   }, [id]);
 
   useEffect(() => {
@@ -41,6 +54,16 @@ export function WinePage() {
     };
   }, [id]);
 
+  if (found && found.event.id !== event.id) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        <p className="text-base text-muted-foreground">Otvaram salon…</p>
+      </main>
+    );
+  }
+
+  const wine = found?.wine;
+
   if (!wine) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
@@ -54,6 +77,26 @@ export function WinePage() {
 
   const note = tasting.noteFor(wine.id);
   const tasted = isTasted(note);
+  const copy = wineFacts(wine.description);
+  const berba = copy.berba ?? (wine.vintage != null ? String(wine.vintage) : null);
+  const sorta = sortaValue(wine.grape, copy.sortni);
+  const sequence = orderedWines(event.wines, readListFilters(event), tasting.notes, event.rotations);
+  const sequenceIndex = sequence.findIndex((item) => item.id === wine.id);
+  const previousWine = sequenceIndex > 0 ? sequence[sequenceIndex - 1] : null;
+  const nextWine = sequenceIndex >= 0 && sequenceIndex < sequence.length - 1 ? sequence[sequenceIndex + 1] : null;
+  const summary = [
+    wine.region ? { label: "Region", value: wine.region } : null,
+    sorta ? { label: "Sorta", value: sorta } : null,
+    berba ? { label: "Berba", value: berba } : null,
+    wine.priceRsd != null ? { label: "Cena", value: formatPrice(wine.priceRsd) } : null,
+  ].filter((fact) => fact != null);
+  const details = [
+    copy.alkohol ? { label: "Alkohol", value: copy.alkohol } : null,
+    copy.secer ? { label: "Šećer", value: copy.secer } : null,
+    copy.kiseline ? { label: "Kiseline", value: copy.kiseline } : null,
+    wine.shop ? { label: "Radnja", value: wine.shop } : null,
+  ].filter((fact) => fact != null);
+  const hasDetails = details.length > 0 || Boolean(copy.odlezavanje) || Boolean(copy.prose);
 
   return (
     <div className="min-h-svh">
@@ -82,63 +125,71 @@ export function WinePage() {
           showBack={!pastPhotoMiddle}
         />
         <div className="flex flex-col gap-5">
+          {event.status === "past" ? (
+            <PastSalonBanner
+              eventName={event.name}
+              currentName={currentEvent().name}
+              onReturn={() => {
+                markReturnToCurrentSalon();
+                selectEvent(currentEvent().id);
+                navigate("/");
+              }}
+            />
+          ) : null}
           <div className="flex flex-col gap-2">
-            <p className="text-base">
-              {wine.flag} {wine.country}
-              {wine.stand ? (
-                <span className="ml-2 text-sm text-muted-foreground">{wine.stand}</span>
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-base">
+                {wine.flag} {wine.country}
+                {wine.stand ? (
+                  <span className="ml-2 text-base text-muted-foreground">{wine.stand}</span>
+                ) : null}
+              </p>
+              {wine.vivinoUrl ? (
+                <a
+                  href={wine.vivinoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 py-1 text-xs text-muted-foreground underline decoration-foreground/30 underline-offset-2"
+                >
+                  {wine.linkLabel ?? "Vivino"}
+                </a>
               ) : null}
-            </p>
+            </div>
             <h1 className="text-2xl leading-tight font-semibold tracking-tight">{wine.name}</h1>
             <p className="text-lg">{wine.producer}</p>
             <TypeMarks wine={wine} />
           </div>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
-            {wine.vintage ? (
-              <>
-                <dt className="text-muted-foreground">Berba</dt>
-                <dd className="font-semibold">{wine.vintage}</dd>
-              </>
-            ) : null}
-            {wine.priceRsd != null ? (
-              <>
-                <dt className="text-muted-foreground">Cena</dt>
-                <dd className="font-semibold">{formatPrice(wine.priceRsd)}</dd>
-              </>
-            ) : null}
-            <dt className="text-muted-foreground">Radnja</dt>
-            <dd>{wine.shop}</dd>
-            {wine.grape ? (
-              <>
-                <dt className="text-muted-foreground">Sorta</dt>
-                <dd>{wine.grape}</dd>
-              </>
-            ) : null}
-            {wine.region ? (
-              <>
-                <dt className="text-muted-foreground">Region</dt>
-                <dd>{wine.region}</dd>
-              </>
-            ) : null}
-          </dl>
-          {wine.description ? (
-            <p className="text-sm leading-relaxed">{wine.description}</p>
-          ) : null}
-          {wine.vivinoUrl ? (
-            <a
-              href={wine.vivinoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants(), "w-full")}
-            >
-              {wine.linkLabel === "IWSC" ? "Otvori na IWSC" : "Otvori na Vivinu"}
-            </a>
-          ) : null}
-          {wine.vivinoUncertain ? (
-            <p className="rounded-xl border border-[#9a3412] bg-[#fde0c2] p-4 text-sm leading-snug text-[#7c2d12]">
-              Link je najbliža prava stranica vina na Vivinu. Proveri da li je to baš ovo
-              vino pre nego što čitaš ocene.
-            </p>
+          <WineNeighbors previousWine={previousWine} nextWine={nextWine} />
+          <FactGrid facts={summary} />
+          {hasDetails ? (
+            <section className="flex flex-col gap-3">
+              <button
+                type="button"
+                aria-expanded={detailsOpen}
+                className="flex w-full items-center justify-between rounded-xl border border-border bg-card px-3 py-3 text-left text-base font-semibold"
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                Više o vinu
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("size-5 shrink-0 transition-transform", detailsOpen && "rotate-180")}
+                />
+              </button>
+              {detailsOpen ? (
+                <div className="flex flex-col gap-3">
+                  <FactGrid facts={details} />
+                  {copy.odlezavanje ? (
+                    <p className="text-base leading-snug">
+                      <span className="text-muted-foreground">Odležavanje </span>
+                      <span className="font-semibold">{copy.odlezavanje}</span>
+                    </p>
+                  ) : null}
+                  {copy.prose ? (
+                    <p className="text-sm leading-relaxed whitespace-pre-line">{copy.prose}</p>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
           ) : null}
           <TriChoice
             label="Svidelo mi se"
@@ -169,12 +220,65 @@ export function WinePage() {
               Poništi utisak i belešku
             </Button>
           ) : null}
-          <Button type="button" variant="outline" onClick={tasting.exportNotes}>
-            Preuzmi beleške
-          </Button>
+          {wine.vivinoUncertain ? (
+            <p className="rounded-xl border border-[#9a3412] bg-[#fde0c2] p-4 text-sm leading-snug text-[#7c2d12]">
+              Link je najbliža prava stranica vina na Vivinu. Proveri da li je to baš ovo
+              vino pre nego što čitaš ocene.
+            </p>
+          ) : null}
         </div>
       </main>
     </div>
+  );
+}
+
+function WineNeighbors({
+  previousWine,
+  nextWine,
+}: {
+  previousWine: { id: string; name: string } | null;
+  nextWine: { id: string; name: string } | null;
+}) {
+  if (!previousWine && !nextWine) return null;
+  return (
+    <nav aria-label="Vina u ovoj listi" className="flex items-center justify-between gap-3 text-sm">
+      {previousWine ? (
+        <Link
+          to={`/vino/${previousWine.id}`}
+          className="flex min-w-0 flex-1 items-center gap-1 text-muted-foreground"
+        >
+          <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">{previousWine.name}</span>
+        </Link>
+      ) : (
+        <span className="flex-1" />
+      )}
+      {nextWine ? (
+        <Link
+          to={`/vino/${nextWine.id}`}
+          className="flex min-w-0 flex-1 items-center justify-end gap-1 text-right text-muted-foreground"
+        >
+          <span className="truncate">{nextWine.name}</span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
+      ) : (
+        <span className="flex-1" />
+      )}
+    </nav>
+  );
+}
+
+function FactGrid({ facts }: { facts: { label: string; value: string }[] }) {
+  if (facts.length === 0) return null;
+  return (
+    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-base">
+      {facts.map((fact) => (
+        <div key={fact.label} className="min-w-0">
+          <dt className="text-sm text-muted-foreground">{fact.label}</dt>
+          <dd className="font-semibold break-words">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

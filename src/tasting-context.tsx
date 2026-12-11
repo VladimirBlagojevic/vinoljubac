@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { wines } from "@/data/wines";
+import type { SalonEvent } from "@/data/events";
 import { EMPTY_NOTE, buildNotesText, clampScoreInput, downloadNotes, isTasted, loadNotes, saveNotes, type Answer, type TastingNote } from "@/lib/tasting";
 
 type TastingContextValue = {
@@ -17,12 +17,18 @@ type TastingContextValue = {
 
 const TastingContext = createContext<TastingContextValue | null>(null);
 
-export function TastingProvider({ children }: { children: ReactNode }) {
-  const [notes, setNotes] = useState<Record<string, TastingNote>>(loadNotes);
+export function TastingProvider({
+  event,
+  children,
+}: {
+  event: SalonEvent;
+  children: ReactNode;
+}) {
+  const [notes, setNotes] = useState<Record<string, TastingNote>>(() => loadNotes(event.id));
 
   useEffect(() => {
-    saveNotes(notes);
-  }, [notes]);
+    saveNotes(event.id, notes);
+  }, [event.id, notes]);
 
   function update(id: string, patch: Partial<TastingNote>) {
     setNotes((current) => {
@@ -32,7 +38,7 @@ export function TastingProvider({ children }: { children: ReactNode }) {
   }
 
   const value = useMemo<TastingContextValue>(() => {
-    const loggedCount = wines.filter((wine) => isTasted(notes[wine.id])).length;
+    const loggedCount = event.wines.filter((wine) => isTasted(notes[wine.id])).length;
     return {
       notes,
       loggedCount,
@@ -52,9 +58,21 @@ export function TastingProvider({ children }: { children: ReactNode }) {
           delete next[id];
           return next;
         }),
-      exportNotes: () => downloadNotes(buildNotesText(wines, notes)),
+      exportNotes: () =>
+        downloadNotes(
+          buildNotesText(
+            {
+              name: event.name,
+              when: `${event.dateLabel} · ${event.hours}`,
+              place: event.place,
+            },
+            event.wines,
+            notes,
+          ),
+          `vinoljubac-${event.id}-beleske.txt`,
+        ),
     };
-  }, [notes]);
+  }, [event, notes]);
 
   return <TastingContext.Provider value={value}>{children}</TastingContext.Provider>;
 }

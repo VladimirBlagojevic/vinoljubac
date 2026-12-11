@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import type { Wine } from "@/data/wines";
 import { formatPrice } from "@/lib/format";
+import { capitalizeGrapeList } from "@/lib/grapes";
 import { TypeMarks } from "@/components/TypeMarks";
 import { ScoreField } from "@/components/ScoreField";
 import { isTasted, type TastingNote } from "@/lib/tasting";
@@ -55,7 +56,7 @@ export function WineCard({
               {wine.flag} {wine.country}
             </Link>
             {wine.stand ? (
-              <span className="shrink-0 text-xs text-muted-foreground">{wine.stand}</span>
+              <span className="shrink-0 text-sm text-muted-foreground">{wine.stand}</span>
             ) : null}
           </div>
           <ScoreField roomy value={note?.score ?? ""} name={wine.name} onChange={onScore} />
@@ -79,7 +80,7 @@ export function WineCard({
           {wine.vintage ? (
             <p className="text-sm leading-snug text-muted-foreground">Berba {wine.vintage}</p>
           ) : null}
-          {wine.grape ? <p className="text-sm leading-snug">{wine.grape}</p> : null}
+          {wine.grape ? <p className="text-sm leading-snug">{capitalizeGrapeList(wine.grape)}</p> : null}
           <TypeMarks wine={wine} />
         </Link>
         {tasted ? (
