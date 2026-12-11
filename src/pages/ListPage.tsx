@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useTasting } from "@/tasting-context";
 import { countries, wines } from "@/data/wines";
+import { RoundRow } from "@/components/RoundRow";
 import { WineCard } from "@/components/WineCard";
 import { FilterBar } from "@/components/FilterBar";
 import type { RotationId } from "@/data/rotations";
@@ -9,6 +10,14 @@ import { EMPTY_FILTERS, filtersAreNarrow, groupWines, wineMatches, type Filters,
 
 const FILTER_KEY = "vinoljubac-list-filters";
 const SCROLL_KEY = "vinoljubac-list-scroll";
+const DENSITY_KEY = "vinoljubac-list-density";
+
+type Density = "cards" | "compact";
+
+function readDensity(): Density {
+  if (typeof localStorage === "undefined") return "cards";
+  return localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "cards";
+}
 
 const VIEWS: ViewMode[] = ["all", "untasted", "notes"];
 const VERSIONS: RotationId[] = ["v1", "v2", "v3"];
@@ -58,6 +67,12 @@ function readFilters(): Filters {
 export function ListPage() {
   const tasting = useTasting();
   const [filters, setFilters] = useState<Filters>(readFilters);
+  const [density, setDensity] = useState<Density>(readDensity);
+
+  function chooseDensity(next: Density) {
+    setDensity(next);
+    localStorage.setItem(DENSITY_KEY, next);
+  }
 
   useEffect(() => {
     localStorage.setItem(FILTER_KEY, JSON.stringify(filters));
@@ -82,6 +97,7 @@ export function ListPage() {
   );
 
   const emptyMessage = emptyCopy(filters, tasting.loggedCount);
+  let rowNumber = 0;
 
   return (
     <div className="min-h-svh" onClick={rememberScrollFromLink}>
@@ -94,6 +110,8 @@ export function ListPage() {
         onChange={setFilters}
         onExport={tasting.exportNotes}
         onReset={() => setFilters({ ...EMPTY_FILTERS, group: filters.group })}
+        density={density}
+        onDensity={chooseDensity}
       />
       <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-4 pb-12">
         {visible.length === 0 ? (
@@ -119,12 +137,29 @@ export function ListPage() {
                   · {group.wines.length}
                 </span>
               </h2>
-              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                {group.wines.map((wine) => (
+              <ul className={density === "compact" ? "flex flex-col gap-2" : "grid grid-cols-1 gap-3 lg:grid-cols-3"}>
+                {group.wines.map((wine) => {
+                  rowNumber += 1;
+                  const number = rowNumber;
+                  return (
                   <li key={`${group.id}-${wine.id}`}>
-                    <WineCard wine={wine} note={tasting.notes[wine.id]} />
+                    {density === "compact" ? (
+                      <RoundRow
+                        wine={wine}
+                        number={number}
+                        score={tasting.notes[wine.id]?.score ?? ""}
+                        onScore={(score) => tasting.setScore(wine.id, score)}
+                      />
+                    ) : (
+                      <WineCard
+                        wine={wine}
+                        note={tasting.notes[wine.id]}
+                        onScore={(score) => tasting.setScore(wine.id, score)}
+                      />
+                    )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </section>
           ))

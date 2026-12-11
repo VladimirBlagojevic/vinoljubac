@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { useTasting } from "@/tasting-context";
 import { TypeMarks } from "@/components/TypeMarks";
 import { isTasted, type Answer } from "@/lib/tasting";
+import { ScoreControl } from "@/components/ScoreControl";
 
 export function WinePage() {
   const { id } = useParams();
@@ -149,6 +150,7 @@ export function WinePage() {
             value={note.again}
             onChange={(again) => tasting.setAgain(wine.id, again)}
           />
+          <ScoreControl value={note.score} onChange={(score) => tasting.setScore(wine.id, score)} />
           <div className="flex flex-col gap-2">
             <span className="text-base font-semibold">Beleška</span>
             <Textarea
@@ -160,7 +162,7 @@ export function WinePage() {
           <p className="text-sm leading-snug text-muted-foreground">
             {tasted
               ? "Vino je zabeleženo na ovom telefonu."
-              : "Čim označiš utisak ili upišeš belešku, vino ulazi u probana."}
+              : "Čim označiš utisak, ocenu ili upišeš belešku, vino ulazi u probana."}
           </p>
           {tasted ? (
             <Button type="button" variant="outline" className="h-10" onClick={() => tasting.clearNote(wine.id)}>
@@ -185,8 +187,7 @@ function TriChoice({
   value: Answer;
   onChange: (value: Answer) => void;
 }) {
-  const options: { id: Answer; text: string }[] = [
-    { id: null, text: "Prazno" },
+  const options: { id: "da" | "ne"; text: string }[] = [
     { id: "da", text: "Da" },
     { id: "ne", text: "Ne" },
   ];
@@ -194,14 +195,14 @@ function TriChoice({
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="text-base font-semibold">{label}</legend>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {options.map((option) => (
           <Button
-            key={option.text}
+            key={option.id}
             type="button"
             variant={value === option.id ? "default" : "outline"}
             aria-pressed={value === option.id}
-            onClick={() => onChange(option.id)}
+            onClick={() => onChange(value === option.id ? null : option.id)}
           >
             {option.text}
           </Button>

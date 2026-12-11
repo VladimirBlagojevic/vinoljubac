@@ -65,6 +65,8 @@ export function FilterBar({
   onChange,
   onExport,
   onReset,
+  density,
+  onDensity,
 }: {
   filters: Filters;
   countries: string[];
@@ -74,6 +76,8 @@ export function FilterBar({
   onChange: (filters: Filters) => void;
   onExport: () => void;
   onReset: () => void;
+  density: "cards" | "compact";
+  onDensity: (density: "cards" | "compact") => void;
 }) {
   const activeCount = activeFilterCount(filters);
   const desktop = useDesktop();
@@ -172,9 +176,38 @@ export function FilterBar({
             </SheetContent>
           </Sheet>
         </div>
-        <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
-          Prikazano {wineWord(shown)}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-muted-foreground" aria-live="polite">
+            Prikazano {wineWord(shown)}
+          </p>
+          <div className="flex items-center gap-1 text-sm" role="group" aria-label="Prikaz liste">
+            <button
+              type="button"
+              aria-pressed={density === "cards"}
+              className={cn(
+                "px-1 py-0.5",
+                density === "cards" ? "font-semibold text-foreground" : "text-muted-foreground",
+              )}
+              onClick={() => onDensity("cards")}
+            >
+              Kartice
+            </button>
+            <span className="text-muted-foreground" aria-hidden="true">
+              /
+            </span>
+            <button
+              type="button"
+              aria-pressed={density === "compact"}
+              className={cn(
+                "px-1 py-0.5",
+                density === "compact" ? "font-semibold text-foreground" : "text-muted-foreground",
+              )}
+              onClick={() => onDensity("compact")}
+            >
+              Sažeto
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

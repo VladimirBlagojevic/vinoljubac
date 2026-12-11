@@ -7,12 +7,14 @@ export type TastingNote = {
   liked: Answer;
   again: Answer;
   note: string;
+  score: string;
 };
 
 export const EMPTY_NOTE: TastingNote = {
   liked: null,
   again: null,
   note: "",
+  score: "",
 };
 
 const STORAGE_KEY = "vinoljubac-put-oko-sveta-vol-3";
@@ -21,12 +23,21 @@ function isAnswer(value: unknown): value is Answer {
   return value === "da" || value === "ne" || value === null;
 }
 
+/** Empty, or 1–5 with at most one decimal. "3." is allowed while typing. */
+export function clampScoreInput(value: string): string | null {
+  if (value === "") return "";
+  if (/^[1-5]$/.test(value) || /^[1-5]\.$/.test(value)) return value;
+  if (/^[1-4]\.\d$/.test(value) || value === "5.0") return value;
+  return null;
+}
+
 export function isTasted(note: TastingNote | undefined): boolean {
   if (!note) return false;
   return (
     note.liked !== null ||
     note.again !== null ||
-    note.note.trim().length > 0
+    note.note.trim().length > 0 ||
+    note.score.trim().length > 0
   );
 }
 
@@ -45,6 +56,7 @@ export function loadNotes(): Record<string, TastingNote> {
         liked: isAnswer(record.liked) ? record.liked : null,
         again: isAnswer(record.again) ? record.again : null,
         note: typeof record.note === "string" ? record.note : "",
+        score: typeof record.score === "string" ? record.score : "",
       };
       if (!isTasted(note)) continue;
       notes[id] = note;
@@ -89,6 +101,7 @@ export function buildNotesText(
         .join(" · "),
     );
     if (wine.vintage) lines.push(`Berba: ${wine.vintage}`);
+    if (note.score.trim()) lines.push(`Ocena: ${note.score.trim()}`);
     if (note.liked) lines.push(`Svidelo mi se: ${note.liked}`);
     if (note.again) lines.push(`Pio bih ponovo: ${note.again}`);
     if (note.note.trim()) lines.push(`Beleška: ${note.note.trim()}`);

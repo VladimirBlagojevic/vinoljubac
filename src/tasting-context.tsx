@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { wines } from "@/data/wines";
-import { EMPTY_NOTE, buildNotesText, downloadNotes, isTasted, loadNotes, saveNotes, type Answer, type TastingNote } from "@/lib/tasting";
+import { EMPTY_NOTE, buildNotesText, clampScoreInput, downloadNotes, isTasted, loadNotes, saveNotes, type Answer, type TastingNote } from "@/lib/tasting";
 
 type TastingContextValue = {
   notes: Record<string, TastingNote>;
@@ -10,6 +10,7 @@ type TastingContextValue = {
   setLiked: (id: string, liked: Answer) => void;
   setAgain: (id: string, again: Answer) => void;
   setNote: (id: string, note: string) => void;
+  setScore: (id: string, score: string) => void;
   clearNote: (id: string) => void;
   exportNotes: () => void;
 };
@@ -39,6 +40,11 @@ export function TastingProvider({ children }: { children: ReactNode }) {
       setLiked: (id, liked) => update(id, { liked }),
       setAgain: (id, again) => update(id, { again }),
       setNote: (id, note) => update(id, { note }),
+      setScore: (id, score) => {
+        const next = clampScoreInput(score);
+        if (next === null) return;
+        update(id, { score: next });
+      },
       clearNote: (id) =>
         setNotes((current) => {
           if (!current[id]) return current;
