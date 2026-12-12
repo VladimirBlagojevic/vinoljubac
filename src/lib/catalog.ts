@@ -174,10 +174,11 @@ export function readListFilters(event: SalonEvent): Filters {
       view: LIST_VIEWS.includes(record.view as ViewMode) ? (record.view as ViewMode) : "all",
       group,
       version,
-      round:
-        version && typeof record.round === "number" && record.round >= 1 && record.round <= 6
+      round: version
+        ? typeof record.round === "number" && record.round >= 1 && record.round <= 6
           ? record.round
-          : null,
+          : 1
+        : null,
     };
   } catch {
     return EMPTY_FILTERS;

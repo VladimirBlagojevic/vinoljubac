@@ -28,7 +28,12 @@ export function RoundRow({
           ) : null}
         </span>
         <span />
-        <span className="truncate text-sm leading-tight text-muted-foreground">{wine.producer}</span>
+        <span className="flex min-w-0 items-center gap-1 text-sm leading-tight text-muted-foreground">
+          <span className="shrink-0 text-xs leading-none" aria-hidden="true">
+            {wine.flag}
+          </span>
+          <span className="truncate">{wine.producer}</span>
+        </span>
       </Link>
       <ScoreField value={score} name={wine.name} onChange={onScore} />
     </div>

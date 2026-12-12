@@ -386,13 +386,14 @@ function FilterControls({
               type="button"
               variant={filters.version === option.id ? "default" : "outline"}
               aria-pressed={filters.version === option.id}
-              onClick={() =>
+              onClick={() => {
+                const turningOff = filters.version === option.id;
                 onChange({
                   ...filters,
-                  version: filters.version === option.id ? null : option.id,
-                  round: null,
-                })
-              }
+                  version: turningOff ? null : option.id,
+                  round: turningOff ? null : 1,
+                });
+              }}
             >
               {option.label}
             </Button>
@@ -406,12 +407,7 @@ function FilterControls({
                 type="button"
                 variant={filters.round === round ? "default" : "outline"}
                 aria-pressed={filters.round === round}
-                onClick={() =>
-                  onChange({
-                    ...filters,
-                    round: filters.round === round ? null : round,
-                  })
-                }
+                onClick={() => onChange({ ...filters, round })}
               >
                 Krug {round}
               </Button>

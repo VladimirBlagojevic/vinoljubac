@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { useTasting } from "@/tasting-context";
 import { RoundRow } from "@/components/RoundRow";
@@ -91,13 +92,13 @@ export function ListPage() {
         ) : (
           groups.map((group) => (
             <section key={group.id} className="flex flex-col gap-3">
-              <h2 className="text-xl font-semibold">
-                {group.title}
-                <span className="text-base font-medium text-muted-foreground">
-                  {" "}
-                  · {group.wines.length}
-                </span>
-              </h2>
+              <RoundHeading
+                title={group.title}
+                count={group.wines.length}
+                round={roundIndex(group.id)}
+                lastRound={filters.version ? event.rotations[filters.version].length : 0}
+                onRound={(round) => setFilters({ ...filters, round })}
+              />
               <ul className={density === "compact" ? "flex flex-col gap-2" : "grid grid-cols-1 gap-3 lg:grid-cols-3"}>
                 {group.wines.map((wine) => {
                   rowNumber += 1;
@@ -126,6 +127,64 @@ export function ListPage() {
           ))
         )}
       </main>
+    </div>
+  );
+}
+
+function roundIndex(id: string): number | null {
+  const match = /^krug-(\d+)$/.exec(id);
+  if (!match) return null;
+  const round = Number(match[1]);
+  return Number.isInteger(round) ? round : null;
+}
+
+function RoundHeading({
+  title,
+  count,
+  round,
+  lastRound,
+  onRound,
+}: {
+  title: string;
+  count: number;
+  round: number | null;
+  lastRound: number;
+  onRound: (round: number) => void;
+}) {
+  if (round == null) {
+    return (
+      <h2 className="text-xl font-semibold">
+        {title}
+        <span className="text-base font-medium text-muted-foreground"> · {count}</span>
+      </h2>
+    );
+  }
+
+  const atStart = round <= 1;
+  const atEnd = round >= lastRound;
+
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        aria-label="Prethodni krug"
+        disabled={atStart}
+        className={`flex size-7 items-center justify-center ${atStart ? "text-muted-foreground/25" : "text-muted-foreground/70"}`}
+        onClick={() => onRound(round - 1)}
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </button>
+      <h2 className="text-xl font-semibold">{title}</h2>
+      {atEnd ? null : (
+        <button
+          type="button"
+          aria-label="Sledeći krug"
+          className="flex size-7 items-center justify-center text-muted-foreground/70"
+          onClick={() => onRound(round + 1)}
+        >
+          <ChevronRight aria-hidden="true" className="size-4" />
+        </button>
+      )}
     </div>
   );
 }
