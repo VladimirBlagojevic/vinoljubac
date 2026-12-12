@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { isTasted } from "@/lib/tasting";
 import { useTasting } from "@/tasting-context";
 import { RoundRow } from "@/components/RoundRow";
 import { WineCard } from "@/components/WineCard";
@@ -55,7 +56,21 @@ export function ListPage() {
     [event.rotations, filters.group, filters.round, filters.version, visible],
   );
 
-  const emptyMessage = emptyCopy(filters, tasting.loggedCount, event.wines.length);
+  const roundWines = useMemo(() => {
+    if (!filters.version || !filters.round) return null;
+    const ids = event.rotations[filters.version][filters.round - 1] ?? [];
+    const byId = new Map(event.wines.map((wine) => [wine.id, wine]));
+    return ids.flatMap((id) => {
+      const wine = byId.get(id);
+      return wine ? [wine] : [];
+    });
+  }, [event.rotations, event.wines, filters.round, filters.version]);
+  const loggedCount = roundWines
+    ? roundWines.filter((wine) => isTasted(tasting.notes[wine.id])).length
+    : tasting.loggedCount;
+  const total = roundWines ? roundWines.length : event.wines.length;
+
+  const emptyMessage = emptyCopy(filters, loggedCount, total);
   let rowNumber = 0;
 
   return (
@@ -66,8 +81,8 @@ export function ListPage() {
         onSelectEvent={selectEvent}
         filters={filters}
         countries={event.countries}
-        loggedCount={tasting.loggedCount}
-        total={event.wines.length}
+        loggedCount={loggedCount}
+        total={total}
         shown={visible.length}
         onChange={setFilters}
         onExport={tasting.exportNotes}
