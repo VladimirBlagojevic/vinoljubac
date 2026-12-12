@@ -22,7 +22,7 @@ export default defineConfig({
         "favicon-assets/pwa-maskable-512x512.png",
       ],
       manifest: {
-        name: "Vinoljubac — Put oko Sveta",
+        name: "Vinoljubac Adria",
         short_name: "Vinoljubac",
         description:
           "Pratilac degustacije salona Put oko Sveta, vol. 3. 17. oktobar 2026, Fabrika Events.",
