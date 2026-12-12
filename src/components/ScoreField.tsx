@@ -1,4 +1,7 @@
+import { useSyncExternalStore } from "react";
+
 import { cn } from "@/lib/utils";
+import { getScoreScale, subscribeScoreScale, SCORE_SCALES } from "@/lib/score-scale";
 
 export function ScoreField({
   value,
@@ -11,8 +14,10 @@ export function ScoreField({
   name?: string;
   roomy?: boolean;
 }) {
+  const scale = useSyncExternalStore(subscribeScoreScale, getScoreScale, () => SCORE_SCALES[0]);
   const filled = value.trim().length > 0;
   const prompt = roomy && !filled;
+  const wide = scale.max > 5;
 
   return (
     <label className={cn("flex shrink-0 items-center", roomy ? "h-8" : "h-6", prompt ? "" : roomy ? "gap-2" : "gap-1.5")}>
@@ -28,7 +33,7 @@ export function ScoreField({
       )}
       <input
         value={value}
-        inputMode="decimal"
+        inputMode={scale.decimals === 0 ? "numeric" : "decimal"}
         placeholder={prompt ? "Unesi ocenu" : "–"}
         aria-label={name ? `Ocena: ${name}` : "Ocena"}
         onChange={(event) => onChange(event.target.value)}
@@ -40,7 +45,7 @@ export function ScoreField({
             ? "h-8 w-[7.75rem] px-3 text-sm"
             : cn(
                 "px-0.5 tabular-nums focus:placeholder:text-transparent",
-                roomy ? "h-8 w-12 text-sm" : "h-6 w-9 text-xs",
+                roomy ? (wide ? "h-8 w-14 text-sm" : "h-8 w-12 text-sm") : wide ? "h-6 w-11 text-xs" : "h-6 w-9 text-xs",
               ),
           filled
             ? "border-foreground/30 bg-foreground/10 text-foreground"

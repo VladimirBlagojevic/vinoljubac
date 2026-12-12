@@ -15,6 +15,7 @@ import type { RotationId } from "@/data/rotations";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { PastSalonBanner } from "@/components/PastSalonBanner";
 import type { Filters, GroupMode, ViewMode } from "@/lib/catalog";
+import { ScoreScaleSwitcher } from "@/components/ScoreScaleSwitcher";
 
 const VIEW_OPTIONS: { id: ViewMode; label: string }[] = [
   { id: "all", label: "Sva vina" },
@@ -347,6 +348,7 @@ function SettingsMenu({ onExport }: { onExport: () => void }) {
             className="absolute top-full right-0 z-40 mt-1 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-4 rounded-xl border border-border bg-popover p-3 shadow-md"
           >
             <ThemeSwitcher />
+            <ScoreScaleSwitcher />
             <Button type="button" variant="outline" onClick={onExport}>
               <Download aria-hidden="true" />
               Preuzmi beleške

@@ -27,14 +27,6 @@ function isAnswer(value: unknown): value is Answer {
   return value === "da" || value === "ne" || value === null;
 }
 
-/** Empty, or 1–5 with at most one decimal. "3." is allowed while typing. */
-export function clampScoreInput(value: string): string | null {
-  if (value === "") return "";
-  if (/^[1-5]$/.test(value) || /^[1-5]\.$/.test(value)) return value;
-  if (/^[1-4]\.\d$/.test(value) || value === "5.0") return value;
-  return null;
-}
-
 export function isTasted(note: TastingNote | undefined): boolean {
   if (!note) return false;
   return (

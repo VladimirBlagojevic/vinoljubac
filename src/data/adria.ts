@@ -214,8 +214,8 @@ export const adriaWines: Wine[] = [
       "Vinarija Jokić nalazi se u selu Lišane Tinjske, nedaleko od Benkovca i Zadra, u srcu Ravnih kotara. Porodična vinogradarska tradicija datira još iz 1906. godine, kada je Aćim Jokić zasadio prve vinograde, a novu eru vinarije 2009. godine pokrenuo je njegov potomak Duško Jokić, obnovivši porodično imanje i opredelivši se za organsku proizvodnju.\n\nDanas vinarija obrađuje oko 20 hektara vinograda, na plodnom zemljištu Ravnih kotara, pod uticajem mediteranske klime i planine Velebit. Posebnu pažnju posvećuju autohtonim dalmatinskim sortama, pre svega maraštini i pošipu, ali i internacionalnim sortama poput Syraha, Merlota i Cabernet Sauvignona. Njihov pristup zasniva se na organskom uzgoju grožđa i pažljivom radu u podrumu, sa ciljem da vina sačuvaju autentičnost podneblja iz kojeg dolaze. Na salonu probaćete Pošip Vis koji je osvojio 92 poena na Dekanteru ove godine.\n\nBERBA: 2023\nSORTNI SASTAV: 100% pošip\nODLEŽAVANJE: odležavanje na finom talogu, francuski hrast\nALKOHOL: 13% vol",
     colors: ["belo"],
     sparkling: false,
-    vivinoUrl: "https://www.vivino.com/w/6608111",
-    vivinoUncertain: true,
+    vivinoUrl: "https://www.vivino.com/en/jokic-organic-posip-vis/w/13801686",
+    vivinoUncertain: false,
   },
   {
     id: "korta-katarina-posip",
@@ -445,7 +445,7 @@ export const adriaWines: Wine[] = [
       "Dedvukaj Vineyards je porodična vinarija smeštena u dolini Skadarskog jezera, u okolini Tuzi, u jednom od najznačajnijih vinogradarskih područja Crne Gore. Iza vinarije stoji Paško Dedvukaj, koji je porodičnu vinogradarsku tradiciju pretočio u savremenu vinsku priču, započetu 2008. godine. Na oko 12 hektara vinograda uzgajaju autohtone crnogorske sorte, poput skadarke, kratošije i vranca, ali i internacionalne sorte kao što su Cabernet Franc, Syrah i Marselan.\n\nNjihov pristup spaja lokalno nasleđe i savremenu tehnologiju, uz ručnu berbu i pažljivo očuvanje karaktera grožđa. Posebno su zanimljiva vina koja kombinuju autohtone i internacionalne sorte, predstavljajući spoj tradicije Skadarskog basena i novog talasa crnogorskog vinarstva. Oduševila me je kupaža skadarke i probusa koju sam probao na Wine Vision-u i bila mi je velika želja da ovo vino bude među odabranim vinima salona.\n\nBERBA: 2021\nODLEŽAVANJE: isključivo u inoksu, do flaširanja u julu 2024.",
     colors: ["crveno"],
     sparkling: false,
-    vivinoUrl: "",
+    vivinoUrl: "https://www.vivino.com/en/dedvukaj-vineyards-oro-di-lago/w/13613531",
     vivinoUncertain: false,
   },
   {
@@ -550,7 +550,7 @@ export const adriaWines: Wine[] = [
       "Vinarija Karić je butik vinarija smeštena u selu Varna, nedaleko od Šapca, na obroncima planine Cer. Iza ove vinske priče stoji Stevan Karić, koji je odlučio da kroz mali, pažljivo osmišljen vinski projekat predstavi potencijal ovog dela Srbije, ali i bogatstvo autohtonih sorti šireg regiona. Vinarija neguje pristup koji spaja savremeno vinarstvo, pažljiv odabir grožđa i minimalne intervencije u podrumu.\n\nPosebno su zanimljivi po tome što ne ostaju ograničeni na lokalne sorte i vinogradarsko nasleđe, već kroz svoje etikete istražuju vinsku raznolikost čitavog jadranskog i balkanskog prostora. Upravo takva filozofija najbolje se ogleda u njihovoj liniji Adria, koja povezuje različite autohtone sorte i vinske tradicije regiona.\n\nBERBA: 2024\nSORTNI SASTAV: prokupac i frankovka\nALKOHOL: 14,2%",
     colors: ["crveno"],
     sparkling: false,
-    vivinoUrl: "",
+    vivinoUrl: "https://www.vivino.com/en/karic-vinarija-adria-crveno/w/13012195",
     vivinoUncertain: false,
   },
   {
@@ -718,7 +718,7 @@ export const adriaWines: Wine[] = [
       "Vinska priča porodice Trivanović počinje 1959. godine, kada je deda Milan Pribić zasadio prvih pola hektara vinograda. Tradiciju su nastavili naredni naraštaji, a danas vinariju vode Dragan i mlađa generacija porodice. Vinogradi se prostiru na oko 49 hektara na zapadnim obroncima Fruške gore, a grožđe dolazi isključivo iz sopstvenih zasada. Poslednjih godina sve više pažnje posvećuju premium vinima.\n\nUltimo S je stopostotni širaz sa položaja Principovac. Posle fermentacije odležava čak 20 meseci u barik buradima od 225 litara. Odlikuje ga rubin-crvena boja i kompleksan aromatski profil u kojem se prepliću višnja, nar, brusnica i divlja borovnica, uz note crnog bibera, ružinih latica i zemlje. Na nepcima je elegantno, srednje punog tela, sa mekanim taninima i dugom završnicom. Stilski naginje vinima severne Rone, a izabrano je za crveno vino godine magazina Vino&Fino za 2025.\n\nBERBA: 2020\nSORTNI SASTAV: 100% širaz\nVINOGRAD: položaj Principovac, zasad iz 2006.\nODLEŽAVANJE: ručno potapanje kljuka, malolaktička fermentacija i delestaža; 20 meseci u barik buradima od 225 l\nALKOHOL: 14,0%\nKISELINE 5,89 g/l  ·  ŠEĆER 0,5 g/l",
     colors: ["crveno"],
     sparkling: false,
-    vivinoUrl: "",
+    vivinoUrl: "https://www.vivino.com/en/trivanovic-ultimo-s/w/13713514",
     vivinoUncertain: false,
   },
   {
@@ -781,7 +781,7 @@ export const adriaWines: Wine[] = [
       "Stina je jedna od prepoznatljivih savremenih vinarija Dalmacije, sa sedištem u Bolu na ostrvu Braču. Ime je dobila po karakterističnom belom bračkom kamenu, koji predstavlja jedan od simbola ostrva. Vinarija je posvećena očuvanju i afirmaciji autohtonih dalmatinskih sorti, pre svega Plavca malog, Pošipa, Vugave i Tribidraga. Njihovi vinogradi nalaze se na specifičnim položajima južnih padina Brača, gde mediteranska klima, kamenito krečnjačko zemljište, sunce i vetar stvaraju posebne uslove za uzgoj vinove loze.\n\nPosebno su prepoznatljivi i po minimalističkim etiketama koje ostavljaju prostor za kreativnost. Stina Plavac Mali Stipančić je 100% Plavac mali sa istoimenog vinogradarskog položaja, na nadmorskoj visini od 300 do 400 metara. Reč je o prvom vinu vinarije sa oznakom pojedinačnog vinograda, koje nastaje od ručno branog grožđa i izuzetno niskih prinosa. Nakon fermentacije, vino odležava 12 meseci u francuskim i slavonskim hrastovim buradima, a zatim najmanje 18 meseci u boci. Odlikuju ga koncentrisane arome tamnog voća i začina, puno telo, zreli tanini, iznenađujuća svežina i duga završnica.\n\nBERBA: 2018\nSORTNI SASTAV: 100% plavac mali\nODLEŽAVANJE: u drvenim sudovima",
     colors: ["crveno"],
     sparkling: false,
-    vivinoUrl: "",
+    vivinoUrl: "https://www.vivino.com/en/stina-za-inspiraciju-plavac-mali/w/7341331",
     vivinoUncertain: false,
   },
   {
@@ -823,7 +823,7 @@ export const adriaWines: Wine[] = [
       "Vinarija Budimir nalazi se u Aleksandrovcu, u srcu Župe, a glavni lik je Budimir Zdravković, poznatiji kao Deda Buda, sa gotovo osamdeset berbi iza sebe. Vinarija je prepoznatljiva po dugom odležavanju vina pre izlaska na tržište, a njihova SvB Rosa iz 2007. bila je prvo srpsko vino koje je dobilo 90 poena od Parkerovog Wine Advocate-a.\n\nBoje Lila je 100% prokupac sa više od sto godina starih čokota, sa parcele Gubovac. Berba 2009, ujedno prva berba ovog vina, odležala je više od pet godina pre flaširanja. U čaši donosi arome crne trešnje, začina i zemlje, uz srednje telo i dugu završnicu. Na salonu će biti predstavljeno iz magnum boce.\n\nBERBA: 2009\nSORTNI SASTAV: 100% prokupac\nVINOGRAD: potez Gubovac iznad manastira Drenča, južna ekspozicija; čokoti stariji od sto godina\nODLEŽAVANJE: maceracija 10 dana; 12 meseci u inoksu, 18 meseci u barik buradima, zatim dve godine u bačvama od 5.000 l; flaširano 2014.\nALKOHOL: 12,5%\nKISELINE 5,25 g/l  ·  ŠEĆER 1,25 g/l",
     colors: ["crveno"],
     sparkling: false,
-    vivinoUrl: "https://www.vivino.com/w/3821618",
+    vivinoUrl: "https://www.vivino.com/en/budimir-lila-prokupac-boje/w/3821618",
     vivinoUncertain: false,
   },
 ];

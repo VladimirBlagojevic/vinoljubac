@@ -1,25 +1,23 @@
+import { Link, useParams } from "react-router-dom";
 import { useEffect, useRef, useState, type Ref } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Textarea } from "../components/ui/textarea";
 import { Button, buttonVariants } from "../components/ui/button";
 
 import { cn } from "@/lib/utils";
+import { findWine } from "@/data/events";
 import { formatPrice } from "@/lib/format";
 import { useTasting } from "@/tasting-context";
 import { TypeMarks } from "@/components/TypeMarks";
 import { isTasted, type Answer } from "@/lib/tasting";
-import { currentEvent, findWine } from "@/data/events";
 import { ScoreControl } from "@/components/ScoreControl";
 import { sortaValue, wineFacts } from "@/lib/wine-facts";
 import { orderedWines, readListFilters } from "@/lib/catalog";
-import { PastSalonBanner } from "@/components/PastSalonBanner";
-import { isReturningToCurrentSalon, markReturnToCurrentSalon, useEvent } from "@/event-context";
+import { isReturningToCurrentSalon, useEvent } from "@/event-context";
 
 export function WinePage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { event, selectEvent } = useEvent();
   const found = findWine(id);
   const tasting = useTasting();
@@ -29,6 +27,7 @@ export function WinePage() {
     if (found && found.event.id !== event.id) selectEvent(found.event.id);
   }, [event.id, found, selectEvent]);
   const photoRef = useRef<HTMLDivElement>(null);
+  const scoreRef = useRef<HTMLDivElement>(null);
   const [pastPhotoMiddle, setPastPhotoMiddle] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -54,6 +53,13 @@ export function WinePage() {
     };
   }, [id]);
 
+  function jumpToScore() {
+    const root = scoreRef.current;
+    if (!root) return;
+    root.scrollIntoView({ behavior: "smooth", block: "center" });
+    root.querySelector<HTMLInputElement>("[data-score-input]")?.focus({ preventScroll: true });
+  }
+
   if (found && found.event.id !== event.id) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-8">
@@ -77,6 +83,7 @@ export function WinePage() {
 
   const note = tasting.noteFor(wine.id);
   const tasted = isTasted(note);
+  const scorePreview = note.score.trim();
   const copy = wineFacts(wine.description);
   const berba = copy.berba ?? (wine.vintage != null ? String(wine.vintage) : null);
   const sorta = sortaValue(wine.grape, copy.sortni);
@@ -117,25 +124,16 @@ export function WinePage() {
           </div>
         </header>
       ) : null}
-      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-4 pb-16 md:grid-cols-[280px_1fr]">
+      <main className="mx-auto grid max-w-3xl grid-cols-1 gap-6 px-4 py-4 pb-16 md:grid-cols-[280px_minmax(0,1fr)]">
         <BottleImage
           photoRef={photoRef}
           src={wine.image}
           alt={`${wine.name}, ${wine.producer}`}
           showBack={!pastPhotoMiddle}
+          score={scorePreview}
+          onScoreJump={jumpToScore}
         />
-        <div className="flex flex-col gap-5">
-          {event.status === "past" ? (
-            <PastSalonBanner
-              eventName={event.name}
-              currentName={currentEvent().name}
-              onReturn={() => {
-                markReturnToCurrentSalon();
-                selectEvent(currentEvent().id);
-                navigate("/");
-              }}
-            />
-          ) : null}
+        <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-base">
@@ -201,7 +199,9 @@ export function WinePage() {
             value={note.again}
             onChange={(again) => tasting.setAgain(wine.id, again)}
           />
-          <ScoreControl value={note.score} onChange={(score) => tasting.setScore(wine.id, score)} />
+          <div ref={scoreRef} className="scroll-mt-24">
+            <ScoreControl value={note.score} onChange={(score) => tasting.setScore(wine.id, score)} />
+          </div>
           <div className="flex flex-col gap-2">
             <span className="text-base font-semibold">Beleška</span>
             <Textarea
@@ -229,6 +229,33 @@ export function WinePage() {
         </div>
       </main>
     </div>
+  );
+}
+
+function ScorePeek({
+  score,
+  onJump,
+  className,
+}: {
+  score: string;
+  onJump: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onJump}
+      aria-label={`Ocena ${score}. Idi na unos ocene.`}
+      className={cn(
+        "flex h-6 min-w-6 items-center justify-center rounded-full px-1.5",
+        "text-xs leading-none font-medium tabular-nums text-foreground/65",
+        "bg-background/55",
+        "focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
+        className,
+      )}
+    >
+      {score}
+    </button>
   );
 }
 
@@ -321,17 +348,21 @@ function BottleImage({
   alt,
   showBack,
   photoRef,
+  score,
+  onScoreJump,
 }: {
   src: string | null;
   alt: string;
   showBack: boolean;
   photoRef: Ref<HTMLDivElement>;
+  score: string;
+  onScoreJump: () => void;
 }) {
   const [failed, setFailed] = useState(false);
   return (
     <div
       ref={photoRef}
-      className="relative flex h-72 items-center justify-center overflow-hidden rounded-2xl bg-[#14120f] md:h-[28rem]"
+      className="relative flex h-72 min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-[#14120f] md:h-[28rem]"
     >
       {showBack ? (
         <Link
@@ -341,6 +372,13 @@ function BottleImage({
         >
           <ArrowLeft aria-hidden="true" className="size-5" />
         </Link>
+      ) : null}
+      {score ? (
+        <ScorePeek
+          score={score}
+          onJump={onScoreJump}
+          className="absolute top-2.5 right-2.5 z-10"
+        />
       ) : null}
       {!src || failed ? (
         <p className="px-4 text-center text-base text-white">

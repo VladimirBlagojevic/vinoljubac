@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import type { SalonEvent } from "@/data/events";
-import { EMPTY_NOTE, buildNotesText, clampScoreInput, downloadNotes, isTasted, loadNotes, saveNotes, type Answer, type TastingNote } from "@/lib/tasting";
+import { clampScoreInput, subscribeScoreScale } from "@/lib/score-scale";
+import { EMPTY_NOTE, buildNotesText, downloadNotes, isTasted, loadNotes, saveNotes, type Answer, type TastingNote } from "@/lib/tasting";
 
 type TastingContextValue = {
   notes: Record<string, TastingNote>;
@@ -29,6 +30,8 @@ export function TastingProvider({
   useEffect(() => {
     saveNotes(event.id, notes);
   }, [event.id, notes]);
+
+  useEffect(() => subscribeScoreScale(() => setNotes(loadNotes(event.id))), [event.id]);
 
   function update(id: string, patch: Partial<TastingNote>) {
     setNotes((current) => {
