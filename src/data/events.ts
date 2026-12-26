@@ -29,7 +29,7 @@ export const EVENTS: SalonEvent[] = [
     id: "adria",
     name: "Vinoljubac Adria",
     status: "current",
-    dateLabel: "13. decembar 2026.",
+    dateLabel: "27. decembar 2026.",
     hours: "13–19h",
     place: "Hotel Mona Plaza",
     placeUrl: "https://www.google.com/maps/search/?api=1&query=Hotel+Mona+Plaza+Cara+Uroša+62+Beograd",
